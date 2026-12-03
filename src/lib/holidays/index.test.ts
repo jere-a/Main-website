@@ -20,7 +20,6 @@ const h = vi.hoisted(() => {
   const state = {
     today: { year: 2026, month: 10, day: 15 },
     nowMs: Date.UTC(2026, 9, 15, 12, 0, 0),
-    flags: new Map<string, boolean>([["holiday-effects", true]]),
   };
 
   const temporal = {
@@ -41,10 +40,6 @@ const h = vi.hoisted(() => {
   return {
     state,
     temporal,
-    onFeatureFlags: vi.fn<(cb: () => void) => void>((cb: () => void) => cb()),
-    isFeatureEnabled: vi.fn<(flag: string) => boolean>(
-      (flag: string) => state.flags.get(flag) ?? false,
-    ),
     useTranslations: vi.fn<(lang: string) => Promise<{ holiday: Record<string, string> }>>(
       async () => ({
         holiday: { halloween: "Halloween", christmas: "Christmas", newyear: "New Year" },
@@ -55,13 +50,6 @@ const h = vi.hoisted(() => {
     newYear: vi.fn<() => Promise<void>>(async () => undefined),
   };
 });
-
-vi.mock("@lib/analytics", () => ({
-  default: {
-    onFeatureFlags: h.onFeatureFlags,
-    isFeatureEnabled: h.isFeatureEnabled,
-  },
-}));
 
 vi.mock("@/i18n/index.ts", () => ({
   useTranslations: h.useTranslations,
@@ -89,7 +77,6 @@ describe("holidays", () => {
     vi.stubGlobal("Temporal", h.temporal);
     h.state.today = { year: 2026, month: 10, day: 15 };
     h.state.nowMs = Date.UTC(2026, 9, 15, 12, 0, 0);
-    h.state.flags.set("holiday-effects", true);
     h.useTranslations.mockReset();
     h.useTranslations.mockImplementation(async () => ({
       holiday: { halloween: "Halloween", christmas: "Christmas", newyear: "New Year" },
@@ -110,12 +97,6 @@ describe("holidays", () => {
   });
 
   describe("isHoliday", () => {
-    it("returns null when the holiday-effects flag is disabled", async () => {
-      h.state.flags.set("holiday-effects", false);
-
-      expect(await isHoliday()).toBeNull();
-    });
-
     it("runs the halloween effect script", async () => {
       const holiday = await isHoliday();
 
@@ -315,20 +296,6 @@ describe("holidays", () => {
       vi.advanceTimersByTime(1000);
 
       expect($holidayTime.get()?.days).toBe((first?.days ?? 0) + 1);
-
-      unsub();
-      vi.advanceTimersByTime(1000);
-      expect(vi.getTimerCount()).toBe(0);
-    });
-
-    it("stays null when no holiday is active", async () => {
-      h.state.flags.set("holiday-effects", false);
-      vi.useFakeTimers();
-      const unsub = $holidayTime.subscribe(() => {});
-
-      await vi.advanceTimersByTimeAsync(0);
-
-      expect($holidayTime.get()).toBeNull();
 
       unsub();
       vi.advanceTimersByTime(1000);

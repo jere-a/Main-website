@@ -1,7 +1,6 @@
 /** Konami-code easter egg. */
 
 import { createSequenceMatcher, type HotkeySequence } from "@tanstack/hotkeys";
-import { on } from "@utils/index";
 
 const KONAMI_SEQUENCE = [
   "ArrowUp",
@@ -19,7 +18,7 @@ const KONAMI_SEQUENCE = [
 export const setupKonamiCode = (): void => {
   const konamiCode = createSequenceMatcher(KONAMI_SEQUENCE, { timeout: 2000 });
 
-  on(document.body, "keydown", (event) => {
+  document.addEventListener("keydown", (event) => {
     if (!konamiCode.match(event)) return;
 
     // oxlint-disable-next-line no-console

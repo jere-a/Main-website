@@ -1,4 +1,3 @@
-import posthog from "@lib/analytics";
 import { atom, onMount } from "nanostores";
 
 // oxlint-disable promise/prefer-await-to-then
@@ -88,10 +87,6 @@ const plainDate = ([month, day, offset = 0]: HolidayDate, year: number) =>
 
 const epochMs = (date: Temporal.PlainDate): number => date.toZonedDateTime("UTC").epochMilliseconds;
 
-const featureFlagsReady = new Promise<void>((resolve) => {
-  posthog.onFeatureFlags(() => resolve());
-});
-
 const findHoliday = (today: Temporal.PlainDate, year: number) => {
   for (const holiday of holidays) {
     const [from, to] = holiday.range;
@@ -112,12 +107,6 @@ const findHoliday = (today: Temporal.PlainDate, year: number) => {
 
 export async function isHoliday(): Promise<ActiveHoliday | null> {
   if (!hasTemporal()) return null;
-
-  await featureFlagsReady;
-
-  if (!posthog.isFeatureEnabled("holiday-effects")) {
-    return null;
-  }
 
   const today = Temporal.Now.plainDateISO();
   const year = today.month === 1 ? today.year - 1 : today.year;

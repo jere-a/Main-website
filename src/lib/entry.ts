@@ -4,7 +4,6 @@
  * tested) in isolation.
  */
 
-import { suppressImageContextMenu } from "./client/context-menu.ts";
 import { loadHolidayEffect } from "./client/holiday-effects.ts";
 import { setupKonamiCode } from "./client/konami-code.ts";
 import { setupPreloadRecovery } from "./client/preload-recovery.ts";
@@ -12,7 +11,6 @@ import { setupWakeLockOnDev } from "./client/wakelock-dev.ts";
 import { getQueryParam } from "./utils/globals.ts";
 
 const main = (): void => {
-  suppressImageContextMenu();
   setupKonamiCode();
   setupPreloadRecovery();
   loadHolidayEffect();
