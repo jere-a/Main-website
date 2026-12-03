@@ -136,12 +136,6 @@ importers:
       '@thumbmarkjs/thumbmarkjs':
         specifier: ^1.12.0
         version: 1.12.0
-      '@tsparticles/engine':
-        specifier: ^4.5.0
-        version: 4.5.0
-      '@tsparticles/preset-snow':
-        specifier: ^4.5.0
-        version: 4.5.0
       '@vtbag/utensil-drawer':
         specifier: ^1.2.18
         version: 1.2.18
@@ -2877,78 +2871,6 @@ packages:
   '@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1':
     resolution: {integrity: sha512-/67zpWDBLV+oYAEL682s1ktXL0HgqX76f6gaVGkGnVZlBbm1zd0v4Bz8MFF2GGhoX9rvfq3KSQHubFHwa6w6/Q==}
     engines: {node: '>=12'}
-
-  '@tsparticles/animation-utils@4.5.0':
-    resolution: {integrity: sha512-jIcPbhaA7X9gIEzUOsw63Vn7558ZLRbPeAodfzvIEo+VYhmnKOCrnf7e91THZ2XoFYjRQkkOt94uJfT8bma1TQ==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/basic@4.5.0':
-    resolution: {integrity: sha512-4yZucXSWNeHh5NXjJ1is4aiq1Fi8hW5gBTrlWbIm7JcqBjUxNkYCqdLKvOCR/5bnToqjtezBJWlArwBdbzuU6w==}
-
-  '@tsparticles/engine@4.5.0':
-    resolution: {integrity: sha512-ClhG2dxDU7HUAqCHGQZLgyIQRJFhuuCFCnNowSB9znuoNrxSeln4UKVBbRRv/994Eoi5OHuHuGaK9iw6ZeT21g==}
-
-  '@tsparticles/palette-snowfall@4.5.0':
-    resolution: {integrity: sha512-MpMgNO2cI/DNa9Fl1easoYtm/bBJsPMhR3YwJQbXrM1BE1exwt1+nC6jIhBwd+aaqlIGuQsFTVfDRwgNylijIA==}
-
-  '@tsparticles/plugin-blend@4.5.0':
-    resolution: {integrity: sha512-iTy4OajUDyDHyYVh2NaUZjKwzrjFfiGLiWl1I04dli417Ecmwfq/pU6leX/SIARVAqdvaeZOwFg4YmIN+zvv6w==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/plugin-hex-color@4.5.0':
-    resolution: {integrity: sha512-yO3Rw27rR4ZpJo8IuBp0br1GXaju7iUl4u8zVD8WNcig7bbgoZqzhFhofgQYY9UPLVLyG1dnn8aODsk5Rq0X2g==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/plugin-hsl-color@4.5.0':
-    resolution: {integrity: sha512-6AyFRVVXyHb4NrytzwKoCIUhSD/ZXIIr1av2z7cNgaLJCZ00qrur/G7FJhK1XUBNR4DV6/hYhP9ohSfrEhdZ+Q==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/plugin-move@4.5.0':
-    resolution: {integrity: sha512-0lkYVygqc30SqBiuviI900fBKPHkJJyuZVpUBSolGSTz7J1P49PXKqy1az6f+ub42SZxFcGOChtQ5vwpZSh0Gg==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/plugin-rgb-color@4.5.0':
-    resolution: {integrity: sha512-DBhtOO82K2kLaFginNEGfgfKoSXycj0eJzCHp2kSQ0HjKkpwINdK2nFh2QXfsYfjP1fQbLaIu3CuJG/VmjkDvw==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/preset-snow@4.5.0':
-    resolution: {integrity: sha512-X3saKt64QlfFmrUEN9VGwdBwUyrDNPw/hd8gDr2nWMxz+AaBqArrx0M1JXGNCHBo7EsmWJ0qcdA13xsZYT+HoA==}
-
-  '@tsparticles/shape-circle@4.5.0':
-    resolution: {integrity: sha512-6fyvghJFvUMokKIQU6p7KKwcX3pTnp6gizj/occVTnar8AxxOlXNjK1J019etwnqdLbSWU/E7Qdt7y4zCTPD1A==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/updater-opacity@4.5.0':
-    resolution: {integrity: sha512-808wb6KUe1wYzth/hJBMzcLDsApmES4FHOavoulyQmSJdWfiNED4LjoX2MNJg4ry56wtg9IXS7qa8XaqdekQYA==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/updater-out-modes@4.5.0':
-    resolution: {integrity: sha512-fOzj/2nUtwPK7A+1WN+EnQZtLPBI8++hxkgOHr+RIEGo2d9K4qOgoIxI1zpa6WHt9fSXCk4rWsjENpc++pB+JQ==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/updater-paint@4.5.0':
-    resolution: {integrity: sha512-BJK3De1UZW01uyIk5AJVW4ex2ejEfoU5Vqw512Ox/kGipx3qXsaROTbh/9+NbqMtRyDtYuDc5PgGWIWTyYb7TQ==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/updater-size@4.5.0':
-    resolution: {integrity: sha512-42AZGbnWUmIL7giRaerPauYHaX2Agx482+8dq3hBYvvc0vM4Pks/fhpaKtTCAGG4CJb3fvaiyRrF7T75CQVAdQ==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/updater-wobble@4.5.0':
-    resolution: {integrity: sha512-pyx9fwSf7GQlAM1UrVwghHPht7iOOJhdvSjB2JEpcOnptrPzR5tJBrN8jkvfllivKuVgYJzD/LnqVmVBamDHpw==}
-    peerDependencies:
-      '@tsparticles/engine': 4.5.0
 
   '@tybys/wasm-util@0.10.4':
     resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
@@ -8883,83 +8805,6 @@ snapshots:
       json5: 2.2.3
       magic-string: 0.30.21
       string.prototype.matchall: 4.1.0
-
-  '@tsparticles/animation-utils@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/basic@4.5.0':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
-      '@tsparticles/plugin-blend': 4.5.0(@tsparticles/engine@4.5.0)
-      '@tsparticles/plugin-hex-color': 4.5.0(@tsparticles/engine@4.5.0)
-      '@tsparticles/plugin-hsl-color': 4.5.0(@tsparticles/engine@4.5.0)
-      '@tsparticles/plugin-move': 4.5.0(@tsparticles/engine@4.5.0)
-      '@tsparticles/plugin-rgb-color': 4.5.0(@tsparticles/engine@4.5.0)
-      '@tsparticles/shape-circle': 4.5.0(@tsparticles/engine@4.5.0)
-      '@tsparticles/updater-opacity': 4.5.0(@tsparticles/engine@4.5.0)
-      '@tsparticles/updater-out-modes': 4.5.0(@tsparticles/engine@4.5.0)
-      '@tsparticles/updater-paint': 4.5.0(@tsparticles/engine@4.5.0)
-      '@tsparticles/updater-size': 4.5.0(@tsparticles/engine@4.5.0)
-
-  '@tsparticles/engine@4.5.0': {}
-
-  '@tsparticles/palette-snowfall@4.5.0':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/plugin-blend@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/plugin-hex-color@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/plugin-hsl-color@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/plugin-move@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/plugin-rgb-color@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/preset-snow@4.5.0':
-    dependencies:
-      '@tsparticles/basic': 4.5.0
-      '@tsparticles/engine': 4.5.0
-      '@tsparticles/palette-snowfall': 4.5.0
-      '@tsparticles/updater-wobble': 4.5.0(@tsparticles/engine@4.5.0)
-
-  '@tsparticles/shape-circle@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/updater-opacity@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/animation-utils': 4.5.0(@tsparticles/engine@4.5.0)
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/updater-out-modes@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/updater-paint@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/updater-size@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/animation-utils': 4.5.0(@tsparticles/engine@4.5.0)
-      '@tsparticles/engine': 4.5.0
-
-  '@tsparticles/updater-wobble@4.5.0(@tsparticles/engine@4.5.0)':
-    dependencies:
-      '@tsparticles/engine': 4.5.0
 
   '@tybys/wasm-util@0.10.4':
     dependencies:
