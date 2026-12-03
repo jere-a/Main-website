@@ -22,7 +22,7 @@ $astro-ease: cubic-bezier(0.76, 0, 0.24, 1);
     --safe-area-max-inset-bottom: env(safe-area-max-inset-bottom, 36px);
   }
 
-  @media screen and (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) {
     @view-transition {
       navigation: auto;
     }
@@ -46,6 +46,15 @@ $astro-ease: cubic-bezier(0.76, 0, 0.24, 1);
       view-transition-class: slide-top;
     }
 
+    .github-corner {
+      view-transition-name: github;
+      view-transition-class: slide-right;
+    }
+
+    .fade-transition {
+      view-transition-class: fade;
+    }
+
     ::view-transition-group(title) {
       overflow: clip;
     }
@@ -56,60 +65,51 @@ $astro-ease: cubic-bezier(0.76, 0, 0.24, 1);
       inline-size: auto;
     }
 
-    .github-corner {
-      view-transition-name: github;
-      view-transition-class: slide-right;
-    }
-
     ::view-transition-old(.fade),
     ::view-transition-new(.fade) {
-      animation-duration: 180ms;
-      animation-timing-function: $astro-ease;
+      animation: 180ms $astro-ease;
+    }
+
+    ::view-transition-group(.slide-top),
+    ::view-transition-group(.slide-bottom) {
+      animation-timing-function: var(--overshoot-out-soft);
     }
 
     ::view-transition-group(.slide-top) {
-      animation-timing-function: var(--overshoot-out-soft);
       --dir: -1;
     }
 
-    ::view-transition-old(.slide-top) {
-      animation-name: slide-out-top-bottom;
-    }
-
-    ::view-transition-new(.slide-top) {
-      animation-name: slide-in-top-bottom;
-    }
-
     ::view-transition-group(.slide-bottom) {
-      animation-timing-function: var(--overshoot-out-soft);
       --dir: 1;
     }
 
+    ::view-transition-old(.slide-top),
     ::view-transition-old(.slide-bottom) {
       animation-name: slide-out-top-bottom;
     }
 
+    ::view-transition-new(.slide-top),
     ::view-transition-new(.slide-bottom) {
       animation-name: slide-in-top-bottom;
     }
 
     @keyframes slide-in-top-bottom {
-      0% {
+      from {
         transform: translateY(calc(100% * var(--dir)));
         opacity: 0;
       }
 
-      100% {
-        transform: translateY(0%);
+      to {
+        transform: translateY(0);
       }
     }
 
     @keyframes slide-out-top-bottom {
-      0% {
-        transform: translateY(0%);
+      from {
+        transform: translateY(0);
       }
 
-      100% {
+      to {
         transform: translateY(calc(100% * var(--dir)));
         opacity: 0;
       }
@@ -128,36 +128,31 @@ $astro-ease: cubic-bezier(0.76, 0, 0.24, 1);
     }
 
     @keyframes slide-in-right {
-      0% {
+      from {
         transform: translateX(100%);
         opacity: 0;
       }
 
-      100% {
-        transform: translateX(0%);
+      to {
+        transform: translateX(0);
         opacity: 1;
       }
     }
 
     @keyframes slide-out-right {
-      0% {
-        transform: translateX(0%);
+      from {
+        transform: translateX(0);
         opacity: 1;
       }
 
-      100% {
+      to {
         transform: translateX(100%);
         opacity: 0;
       }
     }
 
     ::view-transition-group(.cards) {
-      animation-duration: 0.6s;
-      animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    .fade-transition {
-      view-transition-class: fade;
+      animation: 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     @keyframes Bottom-In {

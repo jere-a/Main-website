@@ -1,4 +1,6 @@
 /* @import "./styles/prism-one-dark.css"; */
+@import "./styles/holidays/christmas.css";
+@import "./styles/holidays/halloween.css";
 
 :root,
 :host {
@@ -108,6 +110,7 @@ h6 {
 p {
   text-wrap: pretty;
 }
+
 h1,
 h2,
 h3,

@@ -1,9 +1,10 @@
-import { SnowStorm } from "./snow.ts";
-
 export const christmas = async (): Promise<void> => {
-  const snow = new SnowStorm({
-    excludeMobile: false,
-    snowStick: false,
-  });
-  snow.start();
+  const flakes = document.createElement("div");
+  flakes.className = "flakes";
+  for (let i = 0; i < 70; i++) {
+    const flake = document.createElement("span");
+    flake.className = "flake";
+    flakes.appendChild(flake);
+  }
+  document.body.append(flakes);
 };

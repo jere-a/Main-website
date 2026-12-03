@@ -1,0 +1,31 @@
+.flake {
+  display: none;
+}
+
+@supports (left: random(0%, 100%)) {
+  .flake {
+    display: block;
+    position: absolute;
+    top: -10px;
+    background: white;
+    border-radius: 50%;
+    aspect-ratio: 1/1;
+    animation: flakes linear infinite;
+    left: random(0%, 100%);
+    width: random(3px, 10px);
+    opacity: random(0.3, 1);
+    animation-duration: random(5s, 15s);
+
+    animation-delay: random(-14s, 0s);
+  }
+}
+
+@keyframes flakes {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(calc(100vh - 100% + 10px));
+  }
+}
