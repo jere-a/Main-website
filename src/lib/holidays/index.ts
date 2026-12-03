@@ -4,12 +4,13 @@ import { atom, onMount } from "nanostores";
 import { type DefaultSchema, type Lang, useTranslations } from "@/i18n/index.ts";
 import { detectLanguage } from "@/lib/utils/language.ts";
 
+import { christmas } from "./christmas.ts";
+import { halloween } from "./halloween.ts";
+import { newYear } from "./newYear.ts";
+
 type HolidayLabels = DefaultSchema["holiday"];
 type HolidayKey = keyof HolidayLabels;
 type HolidayLabel = HolidayLabels[HolidayKey];
-
-type HolidayEffect = () => void | Promise<void>;
-type HolidayLoader = () => Promise<HolidayEffect>;
 
 type HolidayDate = readonly [month: number, day: number, yearOffset?: number];
 
@@ -17,7 +18,7 @@ type HolidayDef = {
   key: HolidayKey;
   range: readonly [from: HolidayDate, to: HolidayDate];
   target: HolidayDate;
-  load: HolidayLoader;
+  load: () => void | Promise<void>;
 };
 
 export type ActiveHoliday = {
@@ -26,7 +27,6 @@ export type ActiveHoliday = {
   from: number;
   to: number;
   timeto: number;
-  loadScript: HolidayLoader;
   runScript: () => Promise<void>;
 };
 
@@ -38,7 +38,7 @@ const holidays = [
       [10, 31],
     ],
     target: [10, 31],
-    load: () => import("./halloween.ts").then((m) => m.halloween),
+    load: halloween,
   },
   {
     key: "christmas",
@@ -47,7 +47,7 @@ const holidays = [
       [12, 25],
     ],
     target: [12, 24],
-    load: () => import("./christmas.ts").then((m) => m.christmas),
+    load: christmas,
   },
   {
     key: "newyear",
@@ -56,7 +56,7 @@ const holidays = [
       [1, 8, 1],
     ],
     target: [12, 31],
-    load: () => import("./newYear.ts").then((m) => m.newYear),
+    load: newYear,
   },
 ] as const satisfies readonly HolidayDef[];
 
@@ -124,8 +124,7 @@ export async function isHoliday(): Promise<ActiveHoliday | null> {
     from: epochMs(holiday.from),
     to: epochMs(holiday.to),
     timeto: epochMs(holiday.target),
-    loadScript: holiday.holiday.load,
-    runScript: async () => (await holiday.holiday.load())(),
+    runScript: () => holiday.holiday.load(),
   };
 }
 
