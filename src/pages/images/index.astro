@@ -80,9 +80,9 @@ const images: {
 	<p class="subtitle">{t.images.subtitle}</p>
 	<ul role="list" class="image-card-grid cards">
 		{
-			images.map((image, i) => (
+			images.map((image) => (
 				<li>
-          <ImageHolder cloudinary_id={image.src} width={image.width} height={image.height} title={image.title} transitionName={`${i}`} priority={i === 0} />
+          <ImageHolder cloudinary_id={image.src} width={image.width} height={image.height} title={image.title} />
 				</li>
 			))
 		}

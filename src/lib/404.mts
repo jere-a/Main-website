@@ -1,10 +1,3 @@
-/**
- * 404 page client-side logic. Displays the attempted URL in the error message and optionally
- * fetches Cloudflare trace data to show the visitor's IP.
- */
-
-import posthog from "@lib/analytics";
-
 import { fetchData } from "@/lib/cloudflare-trace";
 import { catchErrorTyped } from "@/lib/utils/async.ts";
 
@@ -21,12 +14,7 @@ if (notFoundEl) {
     : `Sivuun ${pathname}${search} ei saatu yhteyttä.`;
 }
 
-/** Best-effort: reveal the visitor's IP when the `fetchipp` feature flag is enabled. */
 async function showVisitorInfo(): Promise<void> {
-  if (!posthog.isFeatureEnabled("fetchipp") || !infoEl) {
-    return;
-  }
-
   const [error, data] = await catchErrorTyped(fetchData(), [Error]);
 
   if (error) {
@@ -34,9 +22,7 @@ async function showVisitorInfo(): Promise<void> {
     return;
   }
 
-  infoEl.innerText = `Yhteyttä yrittänyt ip osoite: ${data.ip}\nUserAgent: ${data.uag}`;
+  if (infoEl) infoEl.innerText = `Yhteyttä yrittänyt ip osoite: ${data.ip}\nUserAgent: ${data.uag}`;
 }
 
-posthog.onFeatureFlags(() => {
-  void showVisitorInfo();
-});
+void showVisitorInfo();

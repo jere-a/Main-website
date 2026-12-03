@@ -156,17 +156,6 @@ $astro-ease: cubic-bezier(0.76, 0, 0.24, 1);
       animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    @for $i from 0 through 10 {
-      .card#{$i} {
-        view-transition-name: c#{$i};
-      }
-
-      ::view-transition-new(.card#{$i}) {
-        opacity: 0;
-        animation: Bottom-In 0.5s #{$i * 80ms} both;
-      }
-    }
-
     .fade-transition {
       view-transition-class: fade;
     }

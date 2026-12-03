@@ -36,4 +36,9 @@ if (isSW) {
       console.log("PWA application ready to work offline");
     },
   });
+} else {
+  if ("serviceWorker" in navigator) {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(registrations.map((registration) => registration.unregister()));
+  }
 }
