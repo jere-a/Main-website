@@ -1,6 +1,10 @@
 ---
 import { getLangFromUrl, useTranslatedPath, useTranslations } from '@/i18n/utils';
 import { translationLoaders, type Lang } from '@/i18n/types';
+import HouseIcon from '~icons/lucide/house';
+import ImagesIcon from '~icons/lucide/images';
+import NewsPaperIcon from '~icons/lucide/newspaper';
+import LanguagesIcon from '~icons/lucide/languages';
 
 interface Props {
   active: string | undefined;
@@ -14,42 +18,45 @@ const translatePath = useTranslatedPath(lang);
 
 const languages = Object.keys(translationLoaders) as Lang[];
 
-const navigationMenuTriggerStyle = 'nav-link';
 const activefunc = (currentActive: string | undefined, activetab: string | undefined): string => {
 	return currentActive === activetab ? 'nav-link-active' : '';
 };
-
-const default_class_links = `${navigationMenuTriggerStyle} navItem`;
 
 const links: {
 	href: string;
 	active?: string;
 	name?: string;
 	hreflang?: string;
-	lang?: string;
+  lang?: string;
+  icon?: typeof HouseIcon;
 }[] = [
 	{
 		href: translatePath('/'),
 		active: 'koti',
-		name: t.nav.home,
+    name: t.nav.home,
+    icon: HouseIcon
 	},
 	{
 		href: translatePath('/images'),
 		active: 'kuvat',
-		name: t.nav.images.title,
+    name: t.nav.images.title,
+    icon: ImagesIcon
 	},
 	{
 		href: translatePath('/blog'),
 		active: 'blog',
-		name: t.nav.blog.title,
+    name: t.nav.blog.title,
+    icon: NewsPaperIcon
 	},
 	...languages
 		.filter((item) => item !== lang)
 		.map((language) => ({
-			href: translatePath(Astro.url.pathname, language),
+      href: translatePath(Astro.url.pathname, language),
+      active: "lang",
 			hreflang: language,
 			lang: language,
       name: new Intl.DisplayNames(language, {type: "language"}).of(language) ?? language,
+      icon: LanguagesIcon
 		})),
 ];
 ---
@@ -62,10 +69,10 @@ const links: {
 						<a
 							href={item.href}
 							hreflang={item.hreflang}
-							lang={item.lang}
-							class={`${default_class_links} ${activefunc(active, item.active)}`}
+              lang={item.lang}
+							class={`nav-link ${activefunc(active, item.active)}`}
 							aria-current={activefunc(active, item.active) ? 'page' : undefined}
-						>{item.name}</a>
+            >{item.icon && <item.icon style={`view-transition-name: ${item.active}-icon`} />}<span style={`view-transition-name: ${item.active}-text`}>{item.name}</span></a>
 					</li>
 				))
 			}
@@ -89,7 +96,9 @@ const links: {
   }
 
 	.nav-link {
-		display: inline-flex;
+    display: inline-flex;
+    gap: 0.3em;
+
 		height: 2.25rem;
 		border-radius: 0.375rem;
 		background-color: var(--background);
@@ -131,7 +140,8 @@ const links: {
 		margin-left: 0.1rem;
 	}
 
-	.nav-card {
+  .nav-card {
+    display: inline-flex;
 		border-radius: 0.25rem;
 		transition: filter 150ms ease-in-out;
 		backdrop-filter: blur(20px);

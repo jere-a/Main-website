@@ -4,7 +4,8 @@ import Social from '../components/Social.astro';
 import Card from '../components/Card.astro';
 import * as siteConfig from '@/config.ts';
 import { getLangFromUrl, useTranslatedPath, useTranslations } from '@/i18n/utils.ts';
-import { Mail } from '@lucide/astro';
+import MailIcon from '~icons/lucide/mail';
+
 
 const giturl = siteConfig.gitUrl || 'https://git.new/I3vys7Q';
 
@@ -48,7 +49,7 @@ const translatePath = useTranslatedPath(lang);
 				class="email-link"
 				href="mailto:info@ozze.eu.org?subject=Haluaisin%20Kysy%C3%A4..."
         title="Send Me email">
-        <Mail /> info@ozze.eu.org
+        <MailIcon /> info@ozze.eu.org
       </a>
 		</p>
 		{/* <HowOldSite lang={lang} time={[2024, 5, 27]} /> */}
