@@ -130,9 +130,7 @@ const kaoid = 'kao';
 <script>
   // oxlint-disable-next-line import/no-unassigned-import
   import "@/pwa";
-  if (!navigator.connection?.saveData) {
-    await import("@/cookieconsent-config");
-  }
+  import "@/cookieconsent-config";
 	import global from '@/lib/entry';
 	global();
 </script>
