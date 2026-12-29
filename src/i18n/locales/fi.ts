@@ -46,6 +46,8 @@ export const fi = {
     woodbird: "Puulintu",
     iris: "Siperian Kurjen miekka",
     lake: "Pieni vesialue",
+    openImage: "Avaa kuva koko näytölle",
+    closeImage: "Sulje kuva",
   },
   notfound: {
     title: "Ei löydetty",

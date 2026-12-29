@@ -82,7 +82,14 @@ const images: {
 		{
 			images.map((image) => (
 				<li>
-          <ImageHolder cloudinary_id={image.src} width={image.width} height={image.height} title={image.title} />
+          <ImageHolder
+            cloudinary_id={image.src}
+            width={image.width}
+            height={image.height}
+            title={image.title}
+            openLabel={t.images.openImage}
+            closeLabel={t.images.closeImage}
+          />
 				</li>
 			))
 		}
