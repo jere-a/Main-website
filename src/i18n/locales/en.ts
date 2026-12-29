@@ -45,6 +45,8 @@ export const en = {
     woodbird: "Wood Bird",
     iris: "Siperian Iris",
     lake: "Small water area",
+    openImage: "Open image fullscreen",
+    closeImage: "Close image",
   },
   notfound: {
     title: "Not Found",

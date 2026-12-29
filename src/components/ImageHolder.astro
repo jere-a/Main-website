@@ -1,5 +1,7 @@
 ---
 import { CldImage } from 'astro-cloudinary';
+import IconMaximize from '~icons/lucide/maximize-2';
+import IconX from '~icons/lucide/x';
 import '@/global.css';
 
 interface Props {
@@ -9,29 +11,324 @@ interface Props {
   width: number;
   height: number;
 	alt?: string;
+	openLabel?: string;
+	closeLabel?: string;
 }
 
-const { cloudinary_id, width, height, title, body, alt } = Astro.props;
+const {
+	cloudinary_id,
+	width,
+	height,
+	title,
+	body,
+	alt,
+	openLabel = 'Open image fullscreen',
+	closeLabel = 'Close image',
+} = Astro.props;
 
 const imageAlt = alt ?? title;
+const lightboxId = `lightbox-${cloudinary_id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 ---
 
 <div class={`card gradient-border`}>
-    { cloudinary_id &&
-      <CldImage
-        src={cloudinary_id}
-        width={width}
-        height={height}
-        sizes="(max-width: 360px) 100vw, (max-width: 480px) 100vw, (max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 960px) 50vw, (max-width: 1280px) 33.333vw, (max-width: 1600px) 25vw, (max-width: 1920px) 25vw, 25vw"
-        class={`image`}
-        loading="lazy"
-        alt={imageAlt}
-      />
-    }
+    { cloudinary_id && (
+      <>
+        <button
+          type="button"
+          class="image-trigger"
+          popovertarget={lightboxId}
+          data-lightbox-width={width}
+          data-lightbox-height={height}
+          aria-label={`${openLabel}: ${title}`}
+        >
+          <CldImage
+            src={cloudinary_id}
+            width={width}
+            height={height}
+            sizes="(max-width: 360px) 100vw, (max-width: 480px) 100vw, (max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 960px) 50vw, (max-width: 1280px) 33.333vw, (max-width: 1600px) 25vw, (max-width: 1920px) 25vw, 25vw"
+            class={`image`}
+            loading="lazy"
+            alt={imageAlt}
+          />
+          <span class="zoom-hint" aria-hidden="true">
+            <IconMaximize />
+          </span>
+        </button>
+
+        <div id={lightboxId} popover class="lightbox" role="dialog" aria-label={title}>
+          <button
+            type="button"
+            class="lightbox-close"
+            popovertarget={lightboxId}
+            popovertargetaction="hide"
+            aria-label={closeLabel}
+          >
+            <IconX />
+          </button>
+          <CldImage
+            src={cloudinary_id}
+            width={width}
+            height={height}
+            sizes="100vw"
+            class="lightbox-image"
+            loading="lazy"
+            alt={imageAlt}
+          />
+          <p class="lightbox-caption">{title}</p>
+          <button
+            type="button"
+            class="lightbox-dismiss"
+            popovertarget={lightboxId}
+            popovertargetaction="hide"
+            tabindex="-1"
+            aria-hidden="true"
+          ></button>
+        </div>
+      </>
+    )}
 
 		<h2 class="title">{title}</h2>
 		{body !== undefined && <p class="body">{body}</p>}
 </div>
+
+<script>
+	interface Rect {
+		left: number;
+		top: number;
+		width: number;
+		height: number;
+	}
+
+	const OPEN_DURATION = 420;
+	const CLOSE_DURATION = 300;
+	const OPEN_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+	const CLOSE_EASING = "cubic-bezier(0.4, 0, 0.2, 1)";
+	const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+	const animations = new WeakMap<HTMLImageElement, Animation>();
+	const boundPopovers = new WeakSet<HTMLElement>();
+
+	function imageContentRect(image: HTMLImageElement): Rect {
+		const rect = image.getBoundingClientRect();
+		const style = getComputedStyle(image);
+		const left = parseFloat(style.paddingLeft) || 0;
+		const right = parseFloat(style.paddingRight) || 0;
+		const top = parseFloat(style.paddingTop) || 0;
+		const bottom = parseFloat(style.paddingBottom) || 0;
+
+		return {
+			left: rect.left + left,
+			top: rect.top + top,
+			width: Math.max(rect.width - left - right, 0),
+			height: Math.max(rect.height - top - bottom, 0),
+		};
+	}
+
+	function transformBetween(base: Rect, target: Rect): string {
+		const dx = target.left + target.width / 2 - (base.left + base.width / 2);
+		const dy = target.top + target.height / 2 - (base.top + base.height / 2);
+		const sx = target.width / base.width;
+		const sy = target.height / base.height;
+
+		return `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+	}
+
+	function findTrigger(popover: HTMLElement): HTMLElement | null {
+		const previous = popover.previousElementSibling;
+		if (previous instanceof HTMLElement && previous.matches(".image-trigger")) {
+			return previous;
+		}
+
+		const id = popover.id;
+		return id ? document.querySelector<HTMLElement>(`.image-trigger[popovertarget="${CSS.escape(id)}"]`) : null;
+	}
+
+	function bindPopover(popover: HTMLElement): void {
+		if (boundPopovers.has(popover)) {
+			return;
+		}
+		boundPopovers.add(popover);
+
+		popover.addEventListener("toggle", (event) => {
+			const newState = (event as Event & { newState?: string }).newState;
+			if (newState !== "closed") {
+				return;
+			}
+
+			popover.classList.remove("is-closing");
+			const image = popover.querySelector<HTMLImageElement>(".lightbox-image");
+			if (image) {
+				animations.get(image)?.cancel();
+				animations.delete(image);
+			}
+		});
+	}
+
+	async function animateOpen(image: HTMLImageElement, base: Rect, start: Rect): Promise<void> {
+		const animation = image.animate(
+			[
+				{ transform: transformBetween(base, start) },
+				{ transform: "translate(0, 0) scale(1, 1)" },
+			],
+			{ duration: OPEN_DURATION, easing: OPEN_EASING },
+		);
+
+		animations.set(image, animation);
+		try {
+			await animation.finished;
+		} catch {
+			// Animation was canceled by another transition.
+		} finally {
+			if (animations.get(image) === animation) {
+				animations.delete(image);
+			}
+		}
+	}
+
+	async function animateClose(
+		popover: HTMLElement,
+		image: HTMLImageElement,
+		base: Rect,
+		current: Rect,
+		target: Rect,
+	): Promise<void> {
+		const animation = image.animate(
+			[
+				{ transform: transformBetween(base, current) },
+				{ transform: transformBetween(base, target) },
+			],
+			{ duration: CLOSE_DURATION, easing: CLOSE_EASING },
+		);
+
+		animations.set(image, animation);
+		try {
+			await animation.finished;
+		} catch {
+			// Animation was canceled by another transition.
+		} finally {
+			if (animations.get(image) === animation) {
+				animations.delete(image);
+				popover.classList.remove("is-closing");
+				if (popover.matches(":popover-open")) {
+					popover.hidePopover();
+				}
+			}
+		}
+	}
+
+	function openLightbox(trigger: HTMLElement): void {
+		const id = trigger.getAttribute("popovertarget");
+		const popover = id ? document.getElementById(id) : null;
+		if (!(popover instanceof HTMLElement) || typeof popover.showPopover !== "function") {
+			return;
+		}
+
+		bindPopover(popover);
+
+		const image = popover.querySelector<HTMLImageElement>(".lightbox-image");
+		const thumb = trigger.querySelector<HTMLImageElement>("img");
+		const width = Number(trigger.dataset.lightboxWidth);
+		const height = Number(trigger.dataset.lightboxHeight);
+
+		popover.classList.remove("is-closing");
+		const previous = image ? animations.get(image) : undefined;
+		if (image && previous) {
+			animations.delete(image);
+			previous.cancel();
+		}
+
+		if (image && width > 0 && height > 0) {
+			image.style.setProperty("--lightbox-ratio", String(width / height));
+			image.classList.add("has-ratio");
+		}
+
+		trigger.focus({ preventScroll: true });
+		popover.showPopover();
+		popover.querySelector<HTMLElement>(".lightbox-close")?.focus({ preventScroll: true });
+
+		if (!image || !thumb || reduceMotion.matches || typeof image.animate !== "function") {
+			return;
+		}
+
+		const base = image.getBoundingClientRect();
+		const start = imageContentRect(thumb);
+		if (base.width < 1 || base.height < 1 || start.width < 1 || start.height < 1) {
+			return;
+		}
+
+		void animateOpen(image, base, start);
+	}
+
+	function closeLightbox(popover: HTMLElement): void {
+		if (!popover.matches(":popover-open") || popover.classList.contains("is-closing")) {
+			return;
+		}
+
+		const image = popover.querySelector<HTMLImageElement>(".lightbox-image");
+		const trigger = findTrigger(popover);
+		const thumb = trigger?.querySelector<HTMLImageElement>("img") ?? null;
+
+		if (!image || !thumb || reduceMotion.matches || typeof image.animate !== "function") {
+			popover.hidePopover();
+			return;
+		}
+
+		const previous = animations.get(image);
+		const current = image.getBoundingClientRect();
+		if (previous) {
+			previous.cancel();
+		}
+
+		const base = image.getBoundingClientRect();
+		const target = imageContentRect(thumb);
+		if (base.width < 1 || base.height < 1 || target.width < 1 || target.height < 1) {
+			popover.hidePopover();
+			return;
+		}
+
+		popover.classList.add("is-closing");
+		void animateClose(popover, image, base, current, target);
+	}
+
+	document.addEventListener("click", (event) => {
+		const target = event.target instanceof Element ? event.target : null;
+		if (!target) {
+			return;
+		}
+
+		const trigger = target.closest<HTMLElement>(".image-trigger[popovertarget]");
+		if (trigger) {
+			event.preventDefault();
+			openLightbox(trigger);
+			return;
+		}
+
+		const closer = target.closest<HTMLElement>('.lightbox [popovertargetaction="hide"]');
+		if (!closer) {
+			return;
+		}
+
+		const popover = closer.closest<HTMLElement>(".lightbox");
+		if (popover?.matches(":popover-open")) {
+			event.preventDefault();
+			closeLightbox(popover);
+		}
+	});
+
+	document.addEventListener("keydown", (event) => {
+		if (event.key !== "Escape" || event.defaultPrevented) {
+			return;
+		}
+
+		const popover = document.querySelector<HTMLElement>(".lightbox:popover-open");
+		if (popover) {
+			event.preventDefault();
+			closeLightbox(popover);
+		}
+	});
+
+	// Opt out of the CSS-only fallback zoom once the FLIP script is active.
+	document.documentElement.classList.add("lightbox-js");
+</script>
 
 <style>
 	.card {
@@ -43,6 +340,259 @@ const imageAlt = alt ?? title;
 		.image {
 			padding: 0.8rem;
       corner-shape: superellipse(0.6);
+		}
+	}
+
+	.image-trigger {
+		position: relative;
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		border-radius: 1rem;
+		background: none;
+		color: inherit;
+		cursor: zoom-in;
+		overflow: hidden;
+		isolation: isolate;
+	}
+
+	.image-trigger:focus-visible {
+		outline: 3px solid hsl(var(--border) / 0.9);
+		outline-offset: 3px;
+	}
+
+	.image-trigger .image {
+		width: 100%;
+		height: auto;
+		object-fit: cover;
+		transition:
+			scale 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+			filter 0.45s ease;
+	}
+
+	.image-trigger:hover .image,
+	.image-trigger:focus-visible .image {
+		scale: 1.04;
+		filter: brightness(1.06);
+	}
+
+	.zoom-hint {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border: 1px solid rgb(255 255 255 / 0.2);
+		border-radius: 9999px;
+		background: rgb(30 27 60 / 0.55);
+		backdrop-filter: blur(12px);
+		color: white;
+		font-size: 1rem;
+		opacity: 0;
+		scale: 0.85;
+		pointer-events: none;
+		transition:
+			opacity 0.25s ease,
+			scale 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.image-trigger:hover .zoom-hint,
+	.image-trigger:focus-visible .zoom-hint {
+		opacity: 1;
+		scale: 1;
+	}
+
+	@media (hover: none) {
+		.zoom-hint {
+			opacity: 0.85;
+			scale: 1;
+		}
+	}
+
+	.lightbox[popover] {
+		position: fixed;
+		inset: 0;
+		width: auto;
+		height: auto;
+		max-width: none;
+		max-height: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		overflow: hidden;
+		background: transparent;
+		color: white;
+	}
+
+	.lightbox:popover-open {
+		display: grid;
+		place-items: center;
+	}
+
+	.lightbox::backdrop {
+		background: rgb(0 0 0 / 0.82);
+		backdrop-filter: blur(8px);
+		opacity: 0;
+		transition: opacity 0.25s ease;
+	}
+
+	.lightbox:popover-open::backdrop {
+		opacity: 1;
+	}
+
+	.lightbox-image {
+		position: relative;
+		z-index: 1;
+		display: block;
+		width: auto !important;
+		height: auto !important;
+		max-width: min(94vw, 2400px) !important;
+		max-height: 82dvh !important;
+		aspect-ratio: auto !important;
+		object-fit: contain !important;
+		border-radius: 0.75rem;
+		box-shadow: 0 20px 60px rgb(0 0 0 / 0.6);
+		pointer-events: none;
+	}
+
+	.lightbox-image.has-ratio {
+		width: min(94vw, 2400px, calc(82dvh * var(--lightbox-ratio))) !important;
+		max-width: none !important;
+		max-height: none !important;
+		aspect-ratio: var(--lightbox-ratio) !important;
+	}
+
+	:global(html:not(.lightbox-js)) .lightbox[popover] {
+		transition:
+			display 0.3s allow-discrete,
+			overlay 0.3s allow-discrete;
+	}
+
+	:global(html:not(.lightbox-js)) .lightbox-image {
+		scale: 0.85;
+		opacity: 0;
+		transition:
+			scale 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 0.25s ease;
+	}
+
+	:global(html:not(.lightbox-js)) .lightbox:popover-open .lightbox-image {
+		scale: 1;
+		opacity: 1;
+	}
+
+	.lightbox-close {
+		position: absolute;
+		top: max(1rem, env(safe-area-inset-top));
+		right: max(1rem, env(safe-area-inset-right));
+		z-index: 3;
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		border: 1px solid rgb(255 255 255 / 0.2);
+		border-radius: 9999px;
+		background: rgb(30 27 60 / 0.55);
+		color: white;
+		font-size: 1rem;
+		cursor: pointer;
+		backdrop-filter: blur(12px);
+		opacity: 1;
+		transition:
+			opacity 0.2s ease,
+			background-color 0.2s ease,
+			scale 0.2s ease;
+	}
+
+	.lightbox-close:hover {
+		background: rgb(30 27 60 / 0.85);
+		scale: 1.06;
+	}
+
+	.lightbox-close:focus-visible {
+		outline: 3px solid hsl(var(--border) / 0.9);
+		outline-offset: 3px;
+	}
+
+	.lightbox-caption {
+		position: absolute;
+		left: 50%;
+		bottom: max(1.25rem, env(safe-area-inset-bottom));
+		z-index: 2;
+		translate: -50% 0;
+		max-width: 90vw;
+		margin: 0;
+		padding: 0.5rem 1.25rem;
+		border: 1px solid rgb(255 255 255 / 0.15);
+		border-radius: 9999px;
+		background: rgb(30 27 60 / 0.55);
+		backdrop-filter: blur(12px);
+		font-size: 1rem;
+		text-align: center;
+		pointer-events: none;
+		opacity: 1;
+		transition: opacity 0.2s ease;
+	}
+
+	.lightbox-dismiss {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		cursor: zoom-out;
+	}
+
+	.lightbox.is-closing {
+		pointer-events: none;
+	}
+
+	.lightbox.is-closing::backdrop,
+	.lightbox.is-closing .lightbox-close,
+	.lightbox.is-closing .lightbox-caption {
+		opacity: 0;
+	}
+
+	:global(body):has(.lightbox:popover-open) {
+		overflow: hidden;
+	}
+
+	@starting-style {
+		.lightbox:popover-open::backdrop {
+			opacity: 0;
+		}
+
+		.lightbox:popover-open .lightbox-close,
+		.lightbox:popover-open .lightbox-caption {
+			opacity: 0;
+		}
+
+		:global(html:not(.lightbox-js)) .lightbox:popover-open .lightbox-image {
+			scale: 0.85;
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.lightbox[popover],
+		:global(html:not(.lightbox-js)) .lightbox[popover],
+		.lightbox::backdrop,
+		:global(html:not(.lightbox-js)) .lightbox-image,
+		.lightbox-close,
+		.lightbox-caption,
+		.image-trigger .image,
+		.zoom-hint {
+			transition: none;
+		}
+
+		.image-trigger:hover .image,
+		.image-trigger:focus-visible .image {
+			scale: 1;
 		}
 	}
 
