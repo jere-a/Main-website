@@ -325,6 +325,9 @@ const lightboxId = `lightbox-${cloudinary_id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 			closeLightbox(popover);
 		}
 	});
+
+	// Opt out of the CSS-only fallback zoom once the FLIP script is active.
+	document.documentElement.classList.add("lightbox-js");
 </script>
 
 <style>
@@ -463,6 +466,25 @@ const lightboxId = `lightbox-${cloudinary_id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 		aspect-ratio: var(--lightbox-ratio) !important;
 	}
 
+	:global(html:not(.lightbox-js)) .lightbox[popover] {
+		transition:
+			display 0.3s allow-discrete,
+			overlay 0.3s allow-discrete;
+	}
+
+	:global(html:not(.lightbox-js)) .lightbox-image {
+		scale: 0.85;
+		opacity: 0;
+		transition:
+			scale 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 0.25s ease;
+	}
+
+	:global(html:not(.lightbox-js)) .lightbox:popover-open .lightbox-image {
+		scale: 1;
+		opacity: 1;
+	}
+
 	.lightbox-close {
 		position: absolute;
 		top: max(1rem, env(safe-area-inset-top));
@@ -549,10 +571,18 @@ const lightboxId = `lightbox-${cloudinary_id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 		.lightbox:popover-open .lightbox-caption {
 			opacity: 0;
 		}
+
+		:global(html:not(.lightbox-js)) .lightbox:popover-open .lightbox-image {
+			scale: 0.85;
+			opacity: 0;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.lightbox[popover],
+		:global(html:not(.lightbox-js)) .lightbox[popover],
 		.lightbox::backdrop,
+		:global(html:not(.lightbox-js)) .lightbox-image,
 		.lightbox-close,
 		.lightbox-caption,
 		.image-trigger .image,
